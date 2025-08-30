@@ -1,0 +1,28 @@
+## Interface: 110200
+
+## Title: DragonRacing-dev
+## Notes: Save your best dragonriding course's times and compete with your friends!
+## Notes-frFR: Enregistre tes meilleurs temps et entre en compétition avec tes amis !
+## Author: Tzinn
+## Version: dev
+## IconTexture: Interface\AddOns\DragonRacing-dev\images\logo_minimap.tga
+## SavedVariables: DRRDB
+## X-License: WTFPL
+
+embeds.xml
+
+locales/enUS.lua
+locales/frFR.lua
+locales/deDE.lua
+locales/zhCN.lua
+locales/ptPT.lua
+locales/ptBR.lua
+locales/ruRU.lua
+
+src/ui/widget/window.lua
+
+src/core.lua
+src/communication.lua
+src/race.lua
+src/racetime.lua
+src/ui.lua
