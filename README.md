@@ -1,4 +1,4 @@
-# Dragonriding Race Addon
+# DragonRacing Addon
 
 Save your best dragonriding course's times and compete with your friends!
 

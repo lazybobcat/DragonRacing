@@ -1,4 +1,3 @@
-
 local addonName, addon = ...;
 local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "frFR", false);
 
@@ -9,13 +8,13 @@ if L then
     L["ADDON_VERSION_OUTDATED"] = "Une version plus récente de l'addon est disponible !";
     L["ADDON_VERSION"] = "Version :";
     L["ADDON_AUTHOR"] = "Auteur :";
-    L["ADDON_MOTD"] = "Hey, merci d'utiliser "..addonName.."! Entre |cffffd700/drr|r pour voir tes meilleurs temps !";
+    L["ADDON_MOTD"] = "Hey, merci d'utiliser " .. addonName .. "! Entre |cffffd700/drr|r pour voir tes meilleurs temps !";
     L["DATE_FORMAT"] = "%d/%m/%y";
 
     L["FALLBACK_ENABLED"] = "Use of alternative method on event of failure is now enabled.";
     L["FALLBACK_DISABLED"] = "Use of alternative method on event of failure is now disabled.";
 
-    L["UI_PB_TITLE"] = "DragonridingRace : Tes meilleurs temps"
+    L["UI_PB_TITLE"] = "DragonRacing : Tes meilleurs temps"
     L["UI_PB_HEADER_RACE"] = "|cffffd700Course|r"
     L["UI_PB_HEADER_PB_N"] = "|cffffd700Temps (normal)|r"
     L["UI_PB_HEADER_PB_A"] = "|cffffd700Temps (avancé)|r"
@@ -23,20 +22,32 @@ if L then
 
     L["UI_PB_HEADER_GPB_A"] = "|cffffd700Temps guilde (avancé)|r"
     L["UI_PB_HEADER_GPB_R"] = "|cffffd700Temps guilde (inversés)|r"
-    L["UI_PB_GUILD_INFO"] = "Seuls les temps des membres de guilde ayant l'addon DragonridingRace sont affichés."
-    L["GUILD_BEST_TIME_FORMAT"] = function(time, character) return character..": "..time.."s"; end
-    L["GUILD_BEST_BEATEN"] = function(time, race, character) return character.." a battu le meilleur temps de la guilde sur "..race.." en "..time.." secondes !"; end
-    L["RACE_FINISHED_GUILD_PB_FORMAT"] = function(race, time) return "Wouhou, vous venez de battre le meilleur temps de la guilde sur "..race.." avec un chrono de "..time.." secondes !"; end
+    L["UI_PB_GUILD_INFO"] = "Seuls les temps des membres de guilde ayant l'addon DragonRacing sont affichés."
+    L["GUILD_BEST_TIME_FORMAT"] = function(time, character) return character .. ": " .. time .. "s"; end
+    L["GUILD_BEST_BEATEN"] = function(time, race, character) return character ..
+        " a battu le meilleur temps de la guilde sur " .. race .. " en " .. time .. " secondes !"; end
+    L["RACE_FINISHED_GUILD_PB_FORMAT"] = function(race, time) return
+        "Wouhou, vous venez de battre le meilleur temps de la guilde sur " ..
+        race .. " avec un chrono de " .. time .. " secondes !"; end
 
-    L["RACE_FINISHED_CHARACTER_BEST_FORMAT"] = function(race, time) return "You finished "..race..", current personal best in this character is "..time.." seconds"; end
-    L["RACE_FINISHED_SAVED_BEST_FORMAT"] = function(race, time, saved) return "You finished "..race..", current personal best in this character is "..time.." seconds, local saved best is "..saved.." seconds"; end
-    L["RACE_FINISHED_FORMAT"] = function(race, time) return "Vous avez terminé la course "..race.." en "..time.." secondes"; end
-    L["RACE_FINISHED_PB_FORMAT"] = function(race, time, previousTime) return "Waah, vous avez battu votre record sur  "..race.." en faisant un temps de "..time.." secondes ! Bien joué ! Ton meilleur temps précédent était "..previousTime.." secondes."; end
-    L["RACE_RECAP_FORMAT"] = function(race, time) return "> |cffffd700"..race.."|r en |cffffd700"..time.."|r secondes"; end
-    L["RACE_TIME_FORMAT"] = function(time) return time.."s"; end
+    L["RACE_FINISHED_CHARACTER_BEST_FORMAT"] = function(race, time) return "You finished " ..
+        race .. ", current personal best in this character is " .. time .. " seconds"; end
+    L["RACE_FINISHED_SAVED_BEST_FORMAT"] = function(race, time, saved) return "You finished " ..
+        race ..
+        ", current personal best in this character is " .. time .. " seconds, local saved best is " .. saved ..
+        " seconds"; end
+    L["RACE_FINISHED_FORMAT"] = function(race, time) return "Vous avez terminé la course " ..
+        race .. " en " .. time .. " secondes"; end
+    L["RACE_FINISHED_PB_FORMAT"] = function(race, time, previousTime) return "Waah, vous avez battu votre record sur  " ..
+        race ..
+        " en faisant un temps de " ..
+        time .. " secondes ! Bien joué ! Ton meilleur temps précédent était " .. previousTime .. " secondes."; end
+    L["RACE_RECAP_FORMAT"] = function(race, time) return "> |cffffd700" .. race ..
+        "|r en |cffffd700" .. time .. "|r secondes"; end
+    L["RACE_TIME_FORMAT"] = function(time) return time .. "s"; end
 
     -- Chat lookup
-    L["NPC_NAMES"] = {"Chronométreur de bronze", "Chronométreuse de bronze", "Assistant chronométreur de bronze"};
+    L["NPC_NAMES"] = { "Chronométreur de bronze", "Chronométreuse de bronze", "Assistant chronométreur de bronze" };
 
     L["ZONE_WAKING_SHORES"] = "Rivages de l'Eveil"
     L["ZONE_OHNAHRAN_PLAINS"] = "Plaines d'Ohn'Ahra"

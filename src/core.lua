@@ -1,6 +1,6 @@
 --[[
-Dragonriding Race
-Thank your group at the end of a dungeon run!
+DragonRacing
+Save your best dragonriding course's times and compete with your friends!
 ]] --
 
 local addonName, addon = ...;
@@ -29,7 +29,7 @@ local MinimapIcon = LibStub("LibDBIcon-1.0");
 DRR.version = C_AddOns.GetAddOnMetadata(addonName, "Version");
 DRR.versionAlertSent = false
 
-DRR.COMM_PREFIX = "DragonridingRace";
+DRR.COMM_PREFIX = "DragonRacing";
 DRR.COMM_CHANNEL = "GUILD";
 DRR.CURRENT_PLAYER = UnitName("player");
 
@@ -61,13 +61,24 @@ local options = {
         desc = {
             order = 3,
             type = "description",
-            name = "|cffffd700    " .. L["ADDON_AUTHOR"] .. "|r Tzinn\n\n",
+            name = "|cffffd700    " .. L["ADDON_AUTHOR"] .. "|r lazybobcat\n\n",
             cmdHidden = true
         },
     }
 };
 LibStub("AceConfig-3.0"):RegisterOptionsTable(addonName, options);
 local AceConfigDialog = LibStub("AceConfigDialog-3.0");
+
+local tabLib = LibStub("WorldMapTabsLib-1.0");
+local tabData = {
+    tooltipText = addonName,
+    activeTexture = "Interface\\AddOns\\" .. addonName .. "\\images\\logo_minimap.tga",
+}
+local newTab = tabLib:CreateTab(tabData);
+local contentFrame = tabLib:CreateContentFrameForTab(newTab);
+contentFrame.tex = contentFrame:CreateTexture(nil, "ARTWORK")
+contentFrame.tex:SetAllPoints(contentFrame)
+DRR.contentFrame = contentFrame;
 
 function DRR:OnInitialize()
     -- init database
@@ -91,6 +102,8 @@ function DRR:OnInitialize()
         end,
     });
     MinimapIcon:Register(addonName, DRRLDB, DRR.db.global.minimap);
+
+    DRR:BuildWorldmapTabUI()
 end
 
 function DRR:OnEnable()
@@ -101,36 +114,25 @@ function DRR:OnEnable()
     DRR:RegisterComm(DRR.COMM_PREFIX);
     DRR:RegisterEvent("QUEST_ACCEPTED", "OnQuestAccepted");
     DRR:RegisterEvent("QUEST_REMOVED", "OnQuestRemoved");
-    DRR:RegisterEvent("CHAT_MSG_MONSTER_SAY", "OnMonsterSay");
+    -- DRR:RegisterEvent("PLAYER_ENTERING_WORLD", function()
+    -- C_CurrencyInfo.RequestCurrencyDataForAccountCharacters()
+    --     DRR:UnregisterEvent("PLAYER_ENTERING_WORLD")
+    -- end)
+    hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
+        -- self:OnMapChanged(WorldMapFrame:GetMapID())
+        DRR:Debug("\nMap changed: " .. WorldMapFrame:GetMapID())
+        DRR:Debug("\nZone ID: ")
+        DRR:Debug(C_Map.GetMapInfo(WorldMapFrame:GetMapID()).name)
+    end)
 
     -- say hello
     DRR:Print(L["ADDON_MOTD"]);
 
-    DRR:Fallback();
     if "dev" ~= DRR.version then
         DRR:ScheduleTimer("SendPing", 5);
         DRR:ScheduleTimer("SendAskPBS", 5);
         DRR:ScheduleTimer("SendAllPBs", 5);
     end
-    DRR:Cleanup();
-
-    --DRR:OnMonsterSay("CHAT_MSG_MONSTER_SAY", "Your race time was 51.637 seconds. That was your best time yet!", "Bronze Timekeeper");
-    --DRR:OnMonsterSay("CHAT_MSG_MONSTER_SAY", "Eure Zeit liegt bei 62,677 Sekunden. Eure persönliche Bestzeit für dieses Rennen liegt bei 53.632 Sekunden.", "Bronzezeithüterin");
-end
-
-function DRR:Cleanup()
-    local count = table.getn(DRR.db.global.races);
-    local start = count - 10;
-    if start < 1 then
-        return;
-    end
-
-    local keep = {};
-    for i = start, count, 1 do
-        local data = DRR.db.global.races[i];
-        table.insert(keep, data);
-    end
-    DRR.db.global.races = keep;
 end
 
 function DRR:OnSlashCommand(input)
@@ -138,8 +140,6 @@ function DRR:OnSlashCommand(input)
         local command, nextposition = DRR:GetArgs(input, 1);
         if "ping" == command then
             DRR:SendPing();
-        elseif "fallback" == command then
-            DRR:Fallback(true);
         elseif "last" == command then
             local count = table.getn(DRR.db.global.races);
             local max = count - 10;
@@ -155,83 +155,26 @@ function DRR:OnSlashCommand(input)
             end
         end
     else
-        DRR:OpenPBWindow();
-    end
-end
-
-local function locate(table, value)
-    for i = 1, #table do
-        if table[i] == value then return true end
-    end
-    return false;
-end
-
-function DRR:OnMonsterSay(event, message, npc)
-    if DRR.CURRENT_RACE_CURRENCY then
-        return
-    end
-
-    -- messages :
-    -- - Your race time was 51.637 seconds. That was your best time yet!
-    -- - Bronze Timekeeper says: Your race time was 64.944 seconds. Your personal best for this race is 51.064 seconds.
-    -- - Bronzezeithüterin sagt: Eure Zeit liegt bei 62,677 Sekunden. Eure persönliche Bestzeit für dieses Rennen liegt bei 53.632 Sekunden.
-    if true == locate(L["NPC_NAMES"], npc) then
-        local i = 0;
-        message = string.gsub(message, ",", ".");
-        local times = {};
-        for time in string.gmatch(message, "(%d+.%d+)") do
-            time = tonumber(time);
-            table.insert(times, time);
-            i = i + 1;
-        end
-
-        if table.getn(times) == 1 then
-            DRR:EndRace(times[1]);
-        elseif table.getn(times) > 1 then
-            -- the NPC spoke about the PB, just try to add it in case it's not there
-            DRR:EndRaceWithBetterTime(times[1], times[2]);
-        end
+        -- DRR:OpenPBWindow();
+        -- TODO: open world map?
     end
 end
 
 function DRR:OnQuestAccepted(event, questId)
     DRR:Debug("Quest accepted: " .. questId);
-    local questRewardCurrencies = C_QuestLog.GetQuestRewardCurrencies(questId)
-    for index, value in ipairs(questRewardCurrencies) do
-        DRR:Debug("\nCurr name:" .. value.name)
-        DRR:Debug("\nCurr ID:" .. value.currencyID)
-        DRR:Debug("\nCurr total:" .. value.totalRewardAmount)
-    end
-    -- DRR:Debug("Curr name:" .. questRewardCurrencies.name)
-    -- DRR:Debug("Curr ID:" .. questRewardCurrencies.currencyID)
-    -- DRR:Debug("Curr total:" .. questRewardCurrencies.totalRewardAmount)
-    if questId then
-        local race = DRR:GetRace(questId);
-        if race then
-            DRR:StartRace(race);
-        end
-    end
+    -- if questId then
+    --     local race = DRR:GetRace(questId);
+    --     if race then
+    --         DRR:StartRace(race);
+    --     end
+    -- end
 end
 
 function DRR:OnQuestRemoved(event, questId)
-    DRR:Debug("Quest over - CURRENCY:")
-    local questRewardCurrencies = C_QuestLog.GetQuestRewardCurrencies(questId)
-    for index, value in ipairs(questRewardCurrencies) do
-        DRR:Debug("\nCurr name:" .. value.name)
-        DRR:Debug("\nCurr ID:" .. value.currencyID)
-        DRR:Debug("\nCurr total:" .. value.totalRewardAmount)
-    end
-    if not DRR.CURRENT_RACE_CURRENCY or not DRR.CURRENT_RACE then
-        return
-    end
+    DRR:Debug("Quest over:" .. questId)
 
-    local race = DRR.CURRENT_RACE;
-
-    if race.id ~= questId then
-        return
-    end
-
-    local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(DRR.CURRENT_RACE_CURRENCY);
+    local race = DRR:GetRace(questId);
+    local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(race.currency);
 
     if not currencyInfo then
         return
@@ -244,6 +187,12 @@ function DRR:OnQuestRemoved(event, questId)
     currencyPb = currencyPb * 0.001;
     currencyPb = string.format("%.3f", currencyPb);
     currencyPb = tonumber(currencyPb);
+
+    if DRR:Failed() then
+        DRR:Debug("Quest over - FAILED")
+    else
+        DRR:Debug("PB Time:" .. currencyPb .. "s, saved:" .. (savedPb or "nil") .. "s")
+    end
 
     if savedPb == 0 then
         savedPb = nil;
@@ -268,9 +217,7 @@ function DRR:OnQuestRemoved(event, questId)
     if currencyPb < savedPb then
         DRR:EndRace(currencyPb);
     else
-        if DRR.db.global.options.fallback then -- fallback to OnMonsterSay
-            DRR.CURRENT_RACE_CURRENCY = nil
-        elseif not DRR:Failed() then
+        if not DRR:Failed() then
             DRR:OnRaceEndedSavedBest(race, currencyPb, savedPb);
             DRR:TrySetScoreOnly(currencyPb);
         end
@@ -335,20 +282,6 @@ function DRR:Debug(message)
         return;
     end
     Console:Log(message, nil, 1);
-end
-
-function DRR:Fallback(toggle)
-    if toggle then
-        DRR.db.global.options.fallback = not DRR.db.global.options.fallback
-    end
-
-    local msg = L["FALLBACK_DISABLED"]
-
-    if DRR.db.global.options.fallback then
-        msg = L["FALLBACK_ENABLED"]
-    end
-
-    DRR:Print(msg)
 end
 
 _G[addonName] = DRR;

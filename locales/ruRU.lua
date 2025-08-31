@@ -1,7 +1,6 @@
-
 local addonName, addon = ...;
 local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "ruRU", true);
- 
+
 if L then
     L["ADDON_NAME"] = addonName;
     L["ADDON_DESCRIPTION"] = "Сохраняйте ваши рекорды гонок на драконах и соревнуйтесь с вашими друзьями!";
@@ -9,13 +8,14 @@ if L then
     L["ADDON_VERSION_OUTDATED"] = "Доступна новая версия аддона.";
     L["ADDON_VERSION"] = "Версия:";
     L["ADDON_AUTHOR"] = "Автор:";
-    L["ADDON_MOTD"] = "Спасибо, что используете "..addonName.."! Напишите |cffffd700/drr|r чтобы просмотреть ваши рекорды.";
+    L["ADDON_MOTD"] = "Спасибо, что используете " ..
+    addonName .. "! Напишите |cffffd700/drr|r чтобы просмотреть ваши рекорды.";
     L["DATE_FORMAT"] = "%d/%m/%y";
 
     L["FALLBACK_ENABLED"] = "Use of alternative method on event of failure is now enabled.";
     L["FALLBACK_DISABLED"] = "Use of alternative method on event of failure is now disabled.";
 
-    L["UI_PB_TITLE"] = "DragonridingRace: Ваши рекорды"
+    L["UI_PB_TITLE"] = "DragonRacing: Ваши рекорды"
     L["UI_PB_HEADER_RACE"] = "|cffffd700Гонка|r"
     L["UI_PB_HEADER_PB_N"] = "|cffffd700Время (обычная)|r"
     L["UI_PB_HEADER_PB_A"] = "|cffffd700Время (Высокая сложность)|r"
@@ -23,16 +23,19 @@ if L then
 
     L["UI_PB_HEADER_GPB_A"] = "|cffffd700Лучшее время в гильдии (Высокая сложность)|r"
     L["UI_PB_HEADER_GPB_R"] = "|cffffd700Лучшее время в гильдии (противоположное)|r"
-    L["UI_PB_GUILD_INFO"] = "Лучшее время в гильдии отображается только по согильдийцам, у которых установлен аддон DragonridingRace."
-    L["GUILD_BEST_TIME_FORMAT"] = function(time, character) return character..": "..time.." секунд"; end
-    L["GUILD_BEST_BEATEN"] = function(time, race, character) return character.." установил новый рекорд гильдии в "..race..", пройдя эту гонку за "..time.." секунд!"; end
-    L["RACE_FINISHED_GUILD_PB_FORMAT"] = function(race, time) return "Ух ты, вы установили новый рекорд гильдии в "..race..", пройдя эту гонку за "..time.." секунд!"; end
- 
+    L["UI_PB_GUILD_INFO"] =
+    "Лучшее время в гильдии отображается только по согильдийцам, у которых установлен аддон DragonRacing."
+    L["GUILD_BEST_TIME_FORMAT"] = function(time, character) return character .. ": " .. time .. " секунд"; end
+    L["GUILD_BEST_BEATEN"] = function(time, race, character) return character ..
+        " установил новый рекорд гильдии в " .. race .. ", пройдя эту гонку за " .. time .. " секунд!"; end
+    L["RACE_FINISHED_GUILD_PB_FORMAT"] = function(race, time) return "Ух ты, вы установили новый рекорд гильдии в " ..
+        race .. ", пройдя эту гонку за " .. time .. " секунд!"; end
+
     L["ZONE_WAKING_SHORES"] = "Берега Пробуждения"
     L["ZONE_OHNAHRAN_PLAINS"] = "Равнины Он'ары"
     L["ZONE_AZURE_SPAN"] = "Лазурный Простор"
     L["ZONE_THALDRASZUS"] = "Тальдразус"
- 
+
     L["RACE_66679"] = "Круг у Рубинового святилища Жизни"
     L["RACE_66692"] = "Круг у Рубинового святилища Жизни (Высокая сложность)"
     L["RACE_72052"] = "Круг у Рубинового святилища Жизни (противоположное)"
@@ -57,7 +60,7 @@ if L then
     L["RACE_66786"] = "Кольцо Крылатого Приюта"
     L["RACE_66787"] = "Кольцо Крылатого Приюта (Высокая сложность)"
     L["RACE_72740"] = "Кольцо Крылатого Приюта (противоположное)"
- 
+
     L["RACE_66835"] = "Кольцо в Роще солнечных бликов"
     L["RACE_66836"] = "Кольцо в Роще солнечных бликов (Высокая сложность)"
     L["RACE_72801"] = "Кольцо в Роще солнечных бликов (противоположное)"
@@ -75,7 +78,7 @@ if L then
     L["RACE_70710"] = "Маршрут над речными стремнинами"
     L["RACE_70711"] = "Маршрут над речными стремнинами (Высокая сложность)"
     L["RACE_72807"] = "Маршрут над речными стремнинами (противоположное)"
- 
+
     L["RACE_66946"] = "Лазурный марафон"
     L["RACE_66947"] = "Лазурный марафон (Высокая сложность)"
     L["RACE_72796"] = "Лазурный марафон (противоположное)"
@@ -94,7 +97,7 @@ if L then
     L["RACE_67741"] = "Авиатур над архивами"
     L["RACE_67742"] = "Авиатур над архивами (Высокая сложность)"
     L["RACE_72797"] = "Авиатур над архивами (противоположное)"
- 
+
     L["RACE_67095"] = "Тур Текущих лесов"
     L["RACE_67096"] = "Тур Текущих лесов (Высокая сложность)"
     L["RACE_72793"] = "Тур Текущих лесов (противоположное)"
@@ -113,14 +116,20 @@ if L then
     L["RACE_70161"] = "Перекрестье пещер"
     L["RACE_70163"] = "Перекрестье пещер (Высокая сложность)"
     L["RACE_72750"] = "Перекрестье пещер (противоположное)"
- 
-    L["RACE_FINISHED_CHARACTER_BEST_FORMAT"] = function(race, time) return "You finished "..race..", current personal best in this character is "..time.." seconds"; end
-    L["RACE_FINISHED_SAVED_BEST_FORMAT"] = function(race, time, saved) return "You finished "..race..", current personal best in this character is "..time.." seconds, local saved best is "..saved.." seconds"; end
-    L["RACE_FINISHED_FORMAT"] = function(race, time) return "Вы финишировали "..race.." за "..time.." секунд"; end
-    L["RACE_FINISHED_PB_FORMAT"] = function(race, time, previousTime) return "Ух ты, вы побили ваш рекорд в  "..race.." пройдя её за "..time.." секунд! Ваш предыдущий рекорд - "..previousTime.." секунд"; end
-    L["RACE_RECAP_FORMAT"] = function(race, time) return "> |cffffd700"..race.."|r за |cffffd700"..time.."|r секунд"; end
-    L["RACE_TIME_FORMAT"] = function(time) return time.." секунд"; end
- 
+
+    L["RACE_FINISHED_CHARACTER_BEST_FORMAT"] = function(race, time) return "You finished " ..
+        race .. ", current personal best in this character is " .. time .. " seconds"; end
+    L["RACE_FINISHED_SAVED_BEST_FORMAT"] = function(race, time, saved) return "You finished " ..
+        race ..
+        ", current personal best in this character is " .. time .. " seconds, local saved best is " .. saved ..
+        " seconds"; end
+    L["RACE_FINISHED_FORMAT"] = function(race, time) return "Вы финишировали " .. race .. " за " .. time .. " секунд"; end
+    L["RACE_FINISHED_PB_FORMAT"] = function(race, time, previousTime) return "Ух ты, вы побили ваш рекорд в  " ..
+        race .. " пройдя её за " .. time .. " секунд! Ваш предыдущий рекорд - " .. previousTime .. " секунд"; end
+    L["RACE_RECAP_FORMAT"] = function(race, time) return "> |cffffd700" .. race .. "|r за |cffffd700" ..
+        time .. "|r секунд"; end
+    L["RACE_TIME_FORMAT"] = function(time) return time .. " секунд"; end
+
     -- Chat lookup
-    L["NPC_NAMES"] = {"Бронзовый хранитель времени", "Бронзовая хранительница времени"};
+    L["NPC_NAMES"] = { "Бронзовый хранитель времени", "Бронзовая хранительница времени" };
 end

@@ -2,13 +2,9 @@ local addonName, addon = ...;
 ---@class DRR
 local DRR = addon;
 local L = LibStub("AceLocale-3.0"):GetLocale(addonName, true);
-local HBD = LibStub("HereBeDragons-2.0");
 local setmetatable = _G.setmetatable;
 
 local AceGUI = LibStub("AceGUI-3.0");
-local opened = false;
-local frame = AceGUI:Create("DRRWindow");
-frame:Hide();
 local scrollFrame = AceGUI:Create("ScrollFrame");
 local mainGroup = AceGUI:Create("SimpleGroup");
 -- local mapFrame = CreateFrame("Frame", nil, frame.frame);
@@ -303,99 +299,89 @@ function DRR:AddPBLine(race, raceAdv, raceReverse, normalTime, advancedTime, rev
     lineGroup:AddChild(raceGTimeR);
 end
 
-function DRR:OpenPBWindow()
-    if not opened then
-        frame:SetTitle(L["UI_PB_TITLE"]);
-        -- frame:SetStatusText(L["UI_PB_GUILD_INFO"])
-        -- frame:SetWidth(800);
-        -- frame:SetHeight(800 * 0.66);
-        -- frame.frame:SetResizeBounds(500, 500 * 0.66);
-        -- frame.frame:SetFrameStrata("HIGH");
-        -- frame:SetCallback("OnClose", function(widget)
-        --     frame:Hide();
-        -- end)
-        -- frame:SetLayout("Flow");
+local buildFrameLayout = function()
+    mainGroup:SetFullWidth(true);
+    mainGroup:SetFullHeight(true);
+    mainGroup:SetPoint("TOPLEFT", DRR.contentFrame, "TOPLEFT", 0, 0);
+    mainGroup:SetPoint("BOTTOMRIGHT", DRR.contentFrame, "BOTTOMRIGHT", -10, 3);
+    mainGroup:SetLayout("Flow")
 
-        -- function frame:OnWidthSet(width)
-        --     frame:SetHeight(width * 0.66);
-        -- end
+    -- Create a vertical layout with the region name as a centered title, then a list of races box with the quest background
+    local title = AceGUI:Create("Label");
+    -- title:SetText(regionName);
+    title:SetText(addonName);
+    title:SetFontObject("GameFontNormalLarge");
+    title:SetJustifyH("CENTER");
+    title:SetFullWidth(true);
+    mainGroup:AddChild(title);
 
-        mainGroup:SetFullWidth(true);
-        mainGroup:SetFullHeight(true);
-        mainGroup:SetLayout("Fill");
+    local scrollGroup = AceGUI:Create("SimpleGroup");
+    scrollGroup:SetFullWidth(true);
+    scrollGroup:SetFullHeight(true);
+    scrollGroup:SetLayout("Fill");
+    local backgroundTex = scrollGroup.frame:CreateTexture(nil, "BACKGROUND")
+    backgroundTex:SetPoint("TOPLEFT", scrollGroup.frame, "TOPLEFT", 0, -5)
+    backgroundTex:SetPoint("BOTTOMRIGHT", scrollGroup.frame, "BOTTOMRIGHT", 5, 5)
+    backgroundTex:SetAtlas("Dragonflight-Landingpage-Background")
+    scrollGroup.frame.texture = borderTex
+    mainGroup:AddChild(scrollGroup)
 
-        -- local scrollGroup = AceGUI:Create("SimpleGroup");
-        -- scrollGroup:SetFullWidth(true);
-        -- scrollGroup:SetFullHeight(true);
-        -- scrollGroup:SetLayout("Fill");
-        -- mainGroup:AddChild(scrollGroup);
+    scrollFrame = AceGUI:Create("ScrollFrame");
+    scrollFrame:SetLayout("Flow");
+    scrollGroup:AddChild(scrollFrame);
+    local borderTex = scrollFrame.frame:CreateTexture(nil, "OVERLAY")
+    borderTex:SetPoint("TOPLEFT", scrollGroup.frame, "TOPLEFT", -5, 0)
+    borderTex:SetPoint("BOTTOMRIGHT", scrollGroup.frame, "BOTTOMRIGHT", 8, 0)
+    borderTex:SetAtlas("QuestLog-frame", true)
+    scrollFrame.frame.texture = borderTex
 
-        -- scrollFrame:SetLayout("Flow");
-        -- scrollGroup:AddChild(scrollFrame);
+    -- local lineGroup = AceGUI:Create("SimpleGroup");
+    -- lineGroup:SetFullWidth(true);
+    -- lineGroup:SetLayout("Flow");
+    -- scrollFrame:AddChild(lineGroup);
 
-        -- local iconFrame = CreateFrame("Frame", nil, frame.frame);
-        -- iconFrame:SetFrameStrata("TOOLTIP")
-        -- iconFrame:SetFrameLevel(100)
-        -- iconFrame:SetWidth(75);
-        -- iconFrame:SetHeight(75);
-        -- local icon = iconFrame:CreateTexture(nil, "OVERLAY", nil);
-        -- icon:SetTexture("Interface\\AddOns\\"..addonName.."\\images\\logo_window.tga", "CLAMP", "CLAMPTOBLACKADDITIVE");
-        -- icon:SetAllPoints(iconFrame);
-        -- iconFrame.texture = icon;
-        -- iconFrame:SetPoint("TOPLEFT", -15, 15);
-        -- iconFrame:Show();
+    -- local zone = AceGUI:Create("Heading");
+    -- zone:SetText("Zone name");
+    -- zone:SetRelativeWidth(1);
+    -- lineGroup:AddChild(zone);
 
-        -- mapFrame:SetAllPoints(frame.frame);
-        -- mapFrame:SetPoint("TOPLEFT", frame.frame, "TOPLEFT", 5, -30);
-        -- mapFrame:SetPoint("BOTTOMRIGHT", frame.frame, "BOTTOMRIGHT", -5, 5);
-        -- mapFrame:SetFrameStrata("BACKGROUND");
-        -- local map = mainGroup.frame:CreateTexture(nil, "OVERLAY", nil);
-        -- map:SetTexture("Interface\\AddOns\\"..addonName.."\\images\\zones\\2022.tga");
-        -- map:SetTexCoord(0, 0.75, 0, 1);
-        -- map:SetAllPoints(mainGroup.frame);
-        -- map:SetAlpha(0.6);
-        -- mapFrame:Show();
+    -- add some content to the scrollFrame
+    for i = 1, 20 do
+        -- Create a group with the "loottoast-dragonriding" atlas texture. Highlight on hover.
+        local group = AceGUI:Create("SimpleGroup");
+        group:SetLayout("Fill");
+        group:SetHeight(60); -- TODO: garder ?
+        local backgroundTex = scrollFrame.content:CreateTexture(nil, "ARTWORK")
+        backgroundTex:SetPoint("TOPLEFT", group.frame, "TOPLEFT", 0, 0)
+        backgroundTex:SetPoint("BOTTOMRIGHT", group.frame, "TOPRIGHT", 0, -30)
+        backgroundTex:SetAtlas("QuestLog-tab", true)
+        backgroundTex:SetAlpha(0.8)
+        backgroundTex:SetVertexColor(1, 1, 1, .5)
+        group.frame.texture = backgroundTex
 
-        -- local map = AceGUI:Create("DRRMapFrame");
-        -- map:SetPoint("TOPLEFT", frame.frame, "TOPLEFT", 5, -30);
-        -- map:SetPoint("BOTTOMRIGHT", frame.frame, "BOTTOMRIGHT", -5, 5);
-        -- map:SetTexture("Interface\\AddOns\\"..addonName.."\\images\\zones\\2022.tga");
-        -- map:SetTextureCoord(0, 0.75, 0, 1);
-        -- frame:AddChild(map);
-
-        local map = DRR:UI_CreateMap(frame.content, 2022);
-        local playerX, playerY, mapId, mapType = HBD:GetPlayerZonePosition();
-        map:AddPin(playerX, playerY);
-
-        -- add name input
-        -- local name = AceGUI:Create("EditBox");
-        -- name:SetLabel("Name");
-        -- name:SetRelativeWidth(0.5);
-        -- mainGroup:AddChild(name);
-
-
-        -- frame:AddChild(mainGroup);
-        opened = true;
+        local label = AceGUI:Create("Label");
+        label:SetFontObject("GameFontNormalLarge");
+        label:SetColor(.4, .4, .4)
+        label:SetText("Race " .. i)
+        label:SetRelativeWidth(1);
+        group.frame:SetScript("OnEnter", function()
+            backgroundTex:SetAlpha(1)
+            backgroundTex:SetVertexColor(1, 1, 1, .95)
+            label:SetColor(1, 1, 1, 1)
+        end)
+        group.frame:SetScript("OnLeave", function()
+            backgroundTex:SetAlpha(0.8)
+            backgroundTex:SetVertexColor(1, 1, 1, .5)
+            label:SetColor(.4, .4, .4)
+        end)
+        group:AddChild(label);
+        scrollFrame:AddChild(group);
     end
 
+    mainGroup.frame:SetParent(DRR.contentFrame)
+    mainGroup:SetPoint("TOPLEFT", 3, -3);
+end
 
-    -- DRR:AddAllPB(scrollFrame);
-    frame:Show();
-
-
-    local playerX, playerY, mapId, mapType = HBD:GetPlayerZonePosition();
-    DRR:Debug(playerX .. " " .. playerY .. " " .. mapId);
-    DRR:Debug(HBD:GetLocalizedMap(mapId));
-    local sizeX, sizeY = HBD:GetZoneSize(mapId);
-    DRR:Debug(sizeX .. " " .. sizeY);
-
-    -- local playerIcon = mainGroup.frame:CreateTexture(nil, "OVERLAY", nil);
-    -- playerIcon:SetTexture("Interface\\AddOns\\"..addonName.."\\images\\icons.tga");
-    -- playerIcon:SetTexCoord(0, 0.5, 0, 1);
-    -- playerIcon:SetWidth(24);
-    -- playerIcon:SetHeight(24);
-    -- playerIcon:SetPoint("CENTER", mainGroup.frame, "TOPLEFT", playerX * mainGroup.frame:GetWidth(), -playerY * mainGroup.frame:GetHeight());
-    -- playerIcon:Show();
-
-    _G["DRR_Mainwindow"] = frame.frame;
+function DRR:BuildWorldmapTabUI()
+    buildFrameLayout();
 end
