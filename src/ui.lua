@@ -299,29 +299,129 @@ function DRR:AddPBLine(race, raceAdv, raceReverse, normalTime, advancedTime, rev
     lineGroup:AddChild(raceGTimeR);
 end
 
+-- TODO: Give actual course data
+-- TODO: Color the PB depending on the medal
+-- TODO: Color Guild Best depending on if the players owns it
+-- TODO: Add medal information in the tooltip
+local buildCourseButton = function(parent)
+    local group = AceGUI:Create("SimpleGroup");
+    group:SetLayout("Fill");
+    group:SetHeight(30);
+    group:SetAutoAdjustHeight(false);
+    local backgroundTex = parent.content:CreateTexture(nil, "ARTWORK")
+    backgroundTex:SetPoint("TOPLEFT", group.frame, "TOPLEFT", 0, 0)
+    backgroundTex:SetPoint("BOTTOMRIGHT", group.frame, "TOPRIGHT", 0, -30)
+    backgroundTex:SetAtlas("Ui-Dialog-New-Button-Default", true)
+    -- backgroundTex:SetAtlas("jailerstower-animapowerbutton-normal", true)
+    backgroundTex:SetAlpha(0.8)
+    backgroundTex:SetVertexColor(1, 1, 1, .5)
+    group.frame.texture = backgroundTex
+
+    local lineGroup = AceGUI:Create("SimpleGroup");
+    lineGroup:SetFullWidth(true);
+    lineGroup:SetHeight(20);
+    lineGroup:SetLayout("Flow");
+
+    local space = AceGUI:Create("Label");
+    space:SetText("");
+    space:SetRelativeWidth(0.05);
+    lineGroup:AddChild(space);
+
+    local label = AceGUI:Create("Label");
+    -- label:SetFontObject("GameFontNormalLarge");
+    label:SetColor(.4, .4, .4)
+    label:SetText("Race Name")
+    label:SetRelativeWidth(0.3);
+    lineGroup:AddChild(label);
+
+    group.frame:SetScript("OnEnter", function()
+        backgroundTex:SetAlpha(1)
+        backgroundTex:SetVertexColor(1, 1, 1, .95)
+        label:SetColor(1, 1, 1, 1)
+    end)
+    group.frame:SetScript("OnLeave", function()
+        backgroundTex:SetAlpha(0.8)
+        backgroundTex:SetVertexColor(1, 1, 1, .5)
+        label:SetColor(.4, .4, .4)
+    end)
+
+
+    local playerIcon = AceGUI:Create("Icon");
+    playerIcon.image:SetAtlas("UI-HUD-UnitFrame-Player-Group-FriendOnlineIcon");
+    playerIcon:SetImageSize(16, 16);
+    playerIcon:SetRelativeWidth(0.1);
+    playerIcon:SetCallback("OnEnter", function(widget)
+        GameTooltip:SetOwner(widget.frame, "ANCHOR_RIGHT");
+        GameTooltip:SetText(L["UI_PB_TOOLTIP_PB"]);
+        GameTooltip:AddLine(L["UI_PB_TOOLTIP_PB_INFO"], 1, 1, 1, true);
+        GameTooltip:Show();
+    end);
+    playerIcon:SetCallback("OnLeave", function(widget)
+        GameTooltip:Hide();
+    end);
+    lineGroup:AddChild(playerIcon);
+
+    local playerTime = AceGUI:Create("Label");
+    playerTime:SetText("45.128");
+    playerTime:SetRelativeWidth(0.15);
+    lineGroup:AddChild(playerTime);
+
+    local guildIcon = AceGUI:Create("Icon");
+    guildIcon.image:SetAtlas("UI-HUD-UnitFrame-Player-Group-LeaderIcon");
+    guildIcon:SetImageSize(16, 16);
+    guildIcon:SetRelativeWidth(0.1);
+    guildIcon:SetCallback("OnEnter", function(widget)
+        GameTooltip:SetOwner(widget.frame, "ANCHOR_RIGHT");
+        GameTooltip:SetText(L["UI_PB_TOOLTIP_GUILD"]);
+        GameTooltip:AddLine(L["UI_PB_TOOLTIP_GUILD_INFO"], 1, 1, 1, true);
+        GameTooltip:Show();
+    end);
+    guildIcon:SetCallback("OnLeave", function(widget)
+        GameTooltip:Hide();
+    end);
+    lineGroup:AddChild(guildIcon);
+
+    local guildTime = AceGUI:Create("Label");
+    guildTime:SetText("42.123 (Brimoniste)");
+    guildTime:SetRelativeWidth(0.3);
+    lineGroup:AddChild(guildTime);
+
+
+    group:AddChild(lineGroup);
+    parent:AddChild(group);
+end
+
 local buildFrameLayout = function()
     mainGroup:SetFullWidth(true);
     mainGroup:SetFullHeight(true);
     mainGroup:SetPoint("TOPLEFT", DRR.contentFrame, "TOPLEFT", 0, 0);
-    mainGroup:SetPoint("BOTTOMRIGHT", DRR.contentFrame, "BOTTOMRIGHT", -10, 3);
+    mainGroup:SetPoint("BOTTOMRIGHT", DRR.contentFrame, "BOTTOMRIGHT", -10, 8);
     mainGroup:SetLayout("Flow")
 
-    -- Create a vertical layout with the region name as a centered title, then a list of races box with the quest background
-    local title = AceGUI:Create("Label");
-    -- title:SetText(regionName);
-    title:SetText(addonName);
-    title:SetFontObject("GameFontNormalLarge");
-    title:SetJustifyH("CENTER");
-    title:SetFullWidth(true);
-    mainGroup:AddChild(title);
+    -- Create a dropdown to select difficulty (easy, advanced, reverse)
+    local difficultyDropdown = AceGUI:Create("Dropdown");
+    difficultyDropdown:AddItem("easy", L["UI_PB_HEADER_PB_N"]);
+    difficultyDropdown:AddItem("advanced", L["UI_PB_HEADER_PB_A"]);
+    difficultyDropdown:AddItem("reverse", L["UI_PB_HEADER_PB_R"]);
+    difficultyDropdown:SetRelativeWidth(0.45);
+    difficultyDropdown:SetValue("easy");
+    difficultyDropdown:SetCallback("OnValueChanged", function(_, _, value)
+        DRR:Debug("\nSelected difficulty: " .. value);
+    end);
+    mainGroup:AddChild(difficultyDropdown);
+
+    local spacer = AceGUI:Create("Label");
+    spacer:SetText("");
+    spacer:SetHeight(15);
+    mainGroup:AddChild(spacer);
 
     local scrollGroup = AceGUI:Create("SimpleGroup");
     scrollGroup:SetFullWidth(true);
     scrollGroup:SetFullHeight(true);
     scrollGroup:SetLayout("Fill");
     local backgroundTex = scrollGroup.frame:CreateTexture(nil, "BACKGROUND")
-    backgroundTex:SetPoint("TOPLEFT", scrollGroup.frame, "TOPLEFT", 0, -5)
-    backgroundTex:SetPoint("BOTTOMRIGHT", scrollGroup.frame, "BOTTOMRIGHT", 5, 5)
+    backgroundTex:SetPoint("TOPLEFT", scrollGroup.frame, "TOPLEFT", 0, 5)
+    backgroundTex:SetPoint("BOTTOMRIGHT", scrollGroup.frame, "BOTTOMRIGHT", 5, -5)
     backgroundTex:SetAtlas("Dragonflight-Landingpage-Background")
     scrollGroup.frame.texture = borderTex
     mainGroup:AddChild(scrollGroup)
@@ -330,52 +430,20 @@ local buildFrameLayout = function()
     scrollFrame:SetLayout("Flow");
     scrollGroup:AddChild(scrollFrame);
     local borderTex = scrollFrame.frame:CreateTexture(nil, "OVERLAY")
-    borderTex:SetPoint("TOPLEFT", scrollGroup.frame, "TOPLEFT", -5, 0)
-    borderTex:SetPoint("BOTTOMRIGHT", scrollGroup.frame, "BOTTOMRIGHT", 8, 0)
+    borderTex:SetPoint("TOPLEFT", scrollGroup.frame, "TOPLEFT", -5, 10)
+    borderTex:SetPoint("BOTTOMRIGHT", scrollGroup.frame, "BOTTOMRIGHT", 8, -5)
     borderTex:SetAtlas("QuestLog-frame", true)
     scrollFrame.frame.texture = borderTex
 
-    -- local lineGroup = AceGUI:Create("SimpleGroup");
-    -- lineGroup:SetFullWidth(true);
-    -- lineGroup:SetLayout("Flow");
-    -- scrollFrame:AddChild(lineGroup);
+    local scrollFrameContent = AceGUI:Create("SimpleGroup");
+    -- scrollFrameContent:SetFullWidth(true);
+    scrollFrameContent:SetLayout("List");
+    scrollFrame:AddChild(scrollFrameContent);
 
-    -- local zone = AceGUI:Create("Heading");
-    -- zone:SetText("Zone name");
-    -- zone:SetRelativeWidth(1);
-    -- lineGroup:AddChild(zone);
-
-    -- add some content to the scrollFrame
+    -- Dummy content
     for i = 1, 20 do
-        -- Create a group with the "loottoast-dragonriding" atlas texture. Highlight on hover.
-        local group = AceGUI:Create("SimpleGroup");
-        group:SetLayout("Fill");
-        group:SetHeight(60); -- TODO: garder ?
-        local backgroundTex = scrollFrame.content:CreateTexture(nil, "ARTWORK")
-        backgroundTex:SetPoint("TOPLEFT", group.frame, "TOPLEFT", 0, 0)
-        backgroundTex:SetPoint("BOTTOMRIGHT", group.frame, "TOPRIGHT", 0, -30)
-        backgroundTex:SetAtlas("QuestLog-tab", true)
-        backgroundTex:SetAlpha(0.8)
-        backgroundTex:SetVertexColor(1, 1, 1, .5)
-        group.frame.texture = backgroundTex
-
-        local label = AceGUI:Create("Label");
-        label:SetFontObject("GameFontNormalLarge");
-        label:SetColor(.4, .4, .4)
-        label:SetText("Race " .. i)
-        label:SetRelativeWidth(1);
-        group.frame:SetScript("OnEnter", function()
-            backgroundTex:SetAlpha(1)
-            backgroundTex:SetVertexColor(1, 1, 1, .95)
-            label:SetColor(1, 1, 1, 1)
-        end)
-        group.frame:SetScript("OnLeave", function()
-            backgroundTex:SetAlpha(0.8)
-            backgroundTex:SetVertexColor(1, 1, 1, .5)
-            label:SetColor(.4, .4, .4)
-        end)
-        group:AddChild(label);
-        scrollFrame:AddChild(group);
+        buildCourseButton(scrollFrameContent);
+        -- buildCourseResults(scrollFrame);
     end
 
     mainGroup.frame:SetParent(DRR.contentFrame)

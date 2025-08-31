@@ -35,7 +35,10 @@
         "MapCanvasDataProviderMixin",
         "MapCanvasPinMixin",
         "Add",
-        "xx"
+        "xx",
+        "QuestLogTabButtonMixin",
+        "QuestMapFrame",
+        "QuestLogDisplayMode"
     ],
     "Lua.runtime.version": "Lua 5.1",
     "Lua.runtime.builtin": {

@@ -15,19 +15,24 @@ if L then
     L["FALLBACK_DISABLED"] = "Use of alternative method on event of failure is now disabled.";
 
     L["UI_PB_TITLE"] = "DragonRacing: Your best times"
-    L["UI_PB_HEADER_RACE"] = "|cffffd700Race|r"
-    L["UI_PB_HEADER_PB_N"] = "|cffffd700Time (normal)|r"
-    L["UI_PB_HEADER_PB_A"] = "|cffffd700Time (advanced)|r"
-    L["UI_PB_HEADER_PB_R"] = "|cffffd700Time (reverse)|r"
+    L["UI_PB_HEADER_RACE"] = "Race"
+    L["UI_PB_HEADER_PB_N"] = "Easy"
+    L["UI_PB_HEADER_PB_A"] = "Advanced"
+    L["UI_PB_HEADER_PB_R"] = "Reverse"
 
-    L["UI_PB_HEADER_GPB_A"] = "|cffffd700Guild best (advanced)|r"
-    L["UI_PB_HEADER_GPB_R"] = "|cffffd700Guild best (reverse)|r"
-    L["UI_PB_GUILD_INFO"] = "Guild best times only for guildmates with DragonRacing addon enabled."
+    L["UI_PB_TOOLTIP_PB"] = "Your best time"
+    L["UI_PB_TOOLTIP_PB_INFO"] = "Account-wide."
+    L["UI_PB_TOOLTIP_GUILD"] = "Guild best time"
+    L["UI_PB_TOOLTIP_GUILD_INFO"] = "Guild best times only for guildmates with DragonRacing addon enabled."
     L["GUILD_BEST_TIME_FORMAT"] = function(time, character) return character .. ": " .. time .. "s"; end
-    L["GUILD_BEST_BEATEN"] = function(time, race, character) return character ..
-        " has beaten the guild time on " .. race .. " in " .. time .. " seconds!"; end
-    L["RACE_FINISHED_GUILD_PB_FORMAT"] = function(race, time) return "Wow, you just beat the best guild time on " ..
-        race .. " by timing it in " .. time .. " seconds!"; end
+    L["GUILD_BEST_BEATEN"] = function(time, race, character)
+        return character ..
+            " has beaten the guild time on " .. race .. " in " .. time .. " seconds!";
+    end
+    L["RACE_FINISHED_GUILD_PB_FORMAT"] = function(race, time)
+        return "Wow, you just beat the best guild time on " ..
+            race .. " by timing it in " .. time .. " seconds!";
+    end
 
     L["ZONE_WAKING_SHORES"] = "The Waking Shores"
     L["ZONE_OHNAHRAN_PLAINS"] = "Ohn'Ahran Plains"
@@ -212,19 +217,27 @@ if L then
     L["RACE_75482"] = "Uldum Tour (advanced)"
     L["RACE_75483"] = "Uldum Tour (reverse)"
 
-    L["RACE_FINISHED_CHARACTER_BEST_FORMAT"] = function(race, time) return "You finished " ..
-        race .. ", current personal best in this character is " .. time .. " seconds"; end
-    L["RACE_FINISHED_SAVED_BEST_FORMAT"] = function(race, time, saved) return "You finished " ..
-        race ..
-        ", current personal best in this character is " .. time .. " seconds, local saved best is " .. saved ..
-        " seconds"; end
+    L["RACE_FINISHED_CHARACTER_BEST_FORMAT"] = function(race, time)
+        return "You finished " ..
+            race .. ", current personal best in this character is " .. time .. " seconds";
+    end
+    L["RACE_FINISHED_SAVED_BEST_FORMAT"] = function(race, time, saved)
+        return "You finished " ..
+            race ..
+            ", current personal best in this character is " .. time .. " seconds, local saved best is " .. saved ..
+            " seconds";
+    end
     L["RACE_FINISHED_FORMAT"] = function(race, time) return "You finished " .. race .. " in " .. time .. " seconds"; end
-    L["RACE_FINISHED_PB_FORMAT"] = function(race, time, previousTime) return "Wow, you broke your record on  " ..
-        race ..
-        " by timing it in " .. time .. " seconds! That's insane! Your previous best time was " ..
-        previousTime .. " seconds"; end
-    L["RACE_RECAP_FORMAT"] = function(race, time) return "> |cffffd700" .. race .. "|r in |cffffd700" ..
-        time .. "|r seconds"; end
+    L["RACE_FINISHED_PB_FORMAT"] = function(race, time, previousTime)
+        return "Wow, you broke your record on  " ..
+            race ..
+            " by timing it in " .. time .. " seconds! That's insane! Your previous best time was " ..
+            previousTime .. " seconds";
+    end
+    L["RACE_RECAP_FORMAT"] = function(race, time)
+        return "> |cffffd700" .. race .. "|r in |cffffd700" ..
+            time .. "|r seconds";
+    end
     L["RACE_TIME_FORMAT"] = function(time) return time .. "s"; end
 
     -- Chat lookup
